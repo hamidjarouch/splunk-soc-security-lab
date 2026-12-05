@@ -1,0 +1,237 @@
+{
+    "title": "SOC Security Monitoring",
+    "description": "Authentication monitoring and threat detection - SOC Lab",
+    "inputs": {
+        "input_global_trp": {
+            "options": {
+                "defaultValue": "0,now",
+                "token": "global_time"
+            },
+            "title": "Global Time Range",
+            "type": "input.timerange"
+        }
+    },
+    "defaults": {
+        "dataSources": {
+            "ds.search": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            },
+            "ds.spl2": {
+                "options": {
+                    "queryParameters": {
+                        "earliest": "$global_time.earliest$",
+                        "latest": "$global_time.latest$"
+                    }
+                }
+            }
+        }
+    },
+    "visualizations": {
+        "viz_distribution": {
+            "dataSources": {
+                "primary": "ds_distribution"
+            },
+            "title": "Authentication Distribution",
+            "type": "splunk.pie"
+        },
+        "viz_failed": {
+            "dataSources": {
+                "primary": "ds_failed"
+            },
+            "options": {
+                "majorColor": "#ef4444"
+            },
+            "title": "Failed Logins",
+            "type": "splunk.singlevalue"
+        },
+        "viz_sources": {
+            "dataSources": {
+                "primary": "ds_sources"
+            },
+            "title": "Top Failed Login Sources",
+            "type": "splunk.bar"
+        },
+        "viz_success": {
+            "dataSources": {
+                "primary": "ds_success"
+            },
+            "options": {
+                "majorColor": "#22c55e"
+            },
+            "title": "Successful Logins",
+            "type": "splunk.singlevalue"
+        },
+        "viz_threats": {
+            "dataSources": {
+                "primary": "ds_threats"
+            },
+            "title": "Potential Threats - Investigate",
+            "type": "splunk.table"
+        },
+        "viz_timeline": {
+            "dataSources": {
+                "primary": "ds_timeline"
+            },
+            "title": "Authentication Timeline",
+            "type": "splunk.line"
+        },
+        "viz_total": {
+            "dataSources": {
+                "primary": "ds_total"
+            },
+            "title": "Total Security Events",
+            "type": "splunk.singlevalue"
+        }
+    },
+    "dataSources": {
+        "ds_distribution": {
+            "name": "Authentication Distribution",
+            "options": {
+                "query": "index=main sourcetype=soc_auth_v2 | eval status=case(match(_raw,\"Failed password\"),\"Failed\",match(_raw,\"Login successful\"),\"Successful\",true(),\"Other\") | stats count by status"
+            },
+            "type": "ds.search"
+        },
+        "ds_failed": {
+            "name": "Failed Logins",
+            "options": {
+                "query": "index=main sourcetype=soc_auth_v2 \"Failed password\" | stats count as failed_logins"
+            },
+            "type": "ds.search"
+        },
+        "ds_sources": {
+            "name": "Failed Login Sources",
+            "options": {
+                "query": "index=main sourcetype=soc_auth_v2 \"Failed password\" | rex \"from (?<src_ip>\\d+\\.\\d+\\.\\d+\\.\\d+)\" | stats count as failed_attempts by src_ip | sort - failed_attempts"
+            },
+            "type": "ds.search"
+        },
+        "ds_success": {
+            "name": "Successful Logins",
+            "options": {
+                "query": "index=main sourcetype=soc_auth_v2 \"Login successful\" | stats count as successful_logins"
+            },
+            "type": "ds.search"
+        },
+        "ds_threats": {
+            "name": "Threat Detection",
+            "options": {
+                "query": "index=main sourcetype=soc_auth_v2 \"Failed password\" | rex \"from (?<src_ip>\\d+\\.\\d+\\.\\d+\\.\\d+)\" | stats count as failed_attempts by src_ip | where failed_attempts>=5 | eval severity=if(failed_attempts>=10,\"High\",\"Medium\") | eval threat=\"Potential Brute Force\", status=\"Investigate\" | table src_ip failed_attempts threat severity status"
+            },
+            "type": "ds.search"
+        },
+        "ds_timeline": {
+            "name": "Authentication Timeline",
+            "options": {
+                "query": "index=main sourcetype=soc_auth_v2 | eval status=case(match(_raw,\"Failed password\"),\"Failed\",match(_raw,\"Login successful\"),\"Successful\",true(),\"Other\") | timechart span=5m fixedrange=false count by status"
+            },
+            "type": "ds.search"
+        },
+        "ds_total": {
+            "name": "Total Events",
+            "options": {
+                "query": "index=main sourcetype=soc_auth_v2 | stats count as total_events"
+            },
+            "type": "ds.search"
+        }
+    },
+    "layout": {
+        "globalInputs": [
+            "input_global_trp"
+        ],
+        "layoutDefinitions": {
+            "layout_1": {
+                "options": {
+                    "gutterSize": 8,
+                    "height": 1040,
+                    "width": 1200
+                },
+                "structure": [
+                    {
+                        "item": "viz_total",
+                        "position": {
+                            "h": 160,
+                            "w": 400,
+                            "x": 0,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_failed",
+                        "position": {
+                            "h": 160,
+                            "w": 400,
+                            "x": 400,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_success",
+                        "position": {
+                            "h": 160,
+                            "w": 400,
+                            "x": 800,
+                            "y": 0
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_sources",
+                        "position": {
+                            "h": 300,
+                            "w": 800,
+                            "x": 0,
+                            "y": 160
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_distribution",
+                        "position": {
+                            "h": 300,
+                            "w": 400,
+                            "x": 800,
+                            "y": 160
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_threats",
+                        "position": {
+                            "h": 280,
+                            "w": 1200,
+                            "x": 0,
+                            "y": 460
+                        },
+                        "type": "block"
+                    },
+                    {
+                        "item": "viz_timeline",
+                        "position": {
+                            "h": 300,
+                            "w": 1200,
+                            "x": 0,
+                            "y": 740
+                        },
+                        "type": "block"
+                    }
+                ],
+                "type": "grid"
+            }
+        },
+        "tabs": {
+            "items": [
+                {
+                    "label": "SOC Overview",
+                    "layoutId": "layout_1"
+                }
+            ]
+        }
+    }
+}
