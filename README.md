@@ -86,3 +86,34 @@ This project was developed for educational purposes using synthetic security log
 ## Career Focus
 
 Aspiring SOC Analyst and BMIS student developing practical cybersecurity skills, with a long-term focus on Cloud Security.
+## Project Screenshots
+
+### SOC Security Monitoring Dashboard
+
+Seven visualizations for authentication monitoring and potential threat detection.
+
+![SOC Dashboard](screenshots/soc-dashboard.png)
+
+### Automated Brute Force Detection
+
+Successfully triggered scheduled security alert during controlled laboratory testing.
+
+![Triggered Alert](screenshots/triggered-alert.png)
+
+### Windows Incident Investigation
+
+Timeline reconstruction of a simulated account compromise using Windows security events.
+
+![Incident Investigation](screenshots/incident-investigation.png)
+
+### Security Dataset Analysis
+
+Ingestion and initial classification of 6,563 Windows laboratory events from OTRF Security Datasets.
+
+![Dataset Analysis](screenshots/dataset-analysis.png)
+
+## Dataset Reference
+
+- [OTRF Security Datasets](https://github.com/OTRF/Security-Datasets)
+- [MITRE ATT&CK](https://attack.mitre.org/)
+
