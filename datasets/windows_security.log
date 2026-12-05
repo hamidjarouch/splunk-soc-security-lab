@@ -1,0 +1,12 @@
+2026-12-05 10:00:01 EventID=4624 user=john src_ip=192.168.1.10 host=PC-IT
+2026-12-05 10:01:15 EventID=4625 user=admin src_ip=192.168.1.50 host=PC-FINANCE
+2026-12-05 10:01:20 EventID=4625 user=admin src_ip=192.168.1.50 host=PC-FINANCE
+2026-12-05 10:01:25 EventID=4625 user=admin src_ip=192.168.1.50 host=PC-FINANCE
+2026-12-05 10:01:30 EventID=4625 user=admin src_ip=192.168.1.50 host=PC-FINANCE
+2026-12-05 10:01:35 EventID=4625 user=admin src_ip=192.168.1.50 host=PC-FINANCE
+2026-12-05 10:02:00 EventID=4624 user=admin src_ip=192.168.1.50 host=PC-FINANCE
+2026-12-05 10:02:01 EventID=4672 user=admin host=PC-FINANCE
+2026-12-05 10:03:15 EventID=4688 user=admin process=powershell.exe host=PC-FINANCE
+2026-12-05 10:04:30 EventID=4720 user=admin new_user=backup_admin host=PC-FINANCE
+2026-12-05 10:05:10 EventID=1102 user=admin host=PC-FINANCE
+2026-12-05 10:06:00 EventID=4624 user=sarah src_ip=192.168.1.15 host=PC-HR
